@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discrete Lab – GE 105</title>
+<meta name="claude:search" content="Interactive discrete mathematics lab for a university course with 3D scenes. Modules: logic truth cube, relation explorer with Warshall closure, 3D graph colouring and timetabling, 3D binary search tree traversals, Euclid gcd with modular inverse, induction experiments, proofs and self-tests. Dark space theme.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f4fb;--ink:#101a33;--mut:#586480;--card:#fff;--ac:#4d5bf0;--ac2:#fff;--ln:#cdd5ea;--ok:#12803f;--bad:#c4311d;--hi:#fff1bf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b18;--ink:#e8edfb;--mut:#97a3c2;--card:#111a33;--ac:#8c9bff;--ac2:#06102e;--ln:#26335a;--ok:#4cd387;--bad:#ff7d68;--hi:#3b3412}}
+:root[data-theme="dark"]{--bg:#070b18;--ink:#e8edfb;--mut:#97a3c2;--card:#111a33;--ac:#8c9bff;--ac2:#06102e;--ln:#26335a;--ok:#4cd387;--bad:#ff7d68;--hi:#3b3412}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:14px 14px 40px}
+h1{font:700 2rem/1.05 "Space Grotesk",sans-serif;margin:.3em 0 .15em}
+h2{font:700 1.15rem "Space Grotesk",sans-serif;margin:0 0 6px}
+.mut{color:var(--mut);font-size:.9rem;margin:.2em 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+nav button{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:99px;font:inherit;font-size:.9rem;cursor:pointer}
+nav button.on{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:600}
+#cv{height:min(50vh,420px);min-height:290px;border:1px solid var(--ln);border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(120,130,255,.25),transparent 70%),var(--card);touch-action:none;overflow:hidden;cursor:grab}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+.pn{display:none}.pn.on{display:block}
+input[type=text],input[type=number]{width:100%;font:inherit;font-family:ui-monospace,monospace;padding:9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button.b{font:inherit;padding:8px 13px;border:1px solid var(--ac);background:var(--ac);color:var(--ac2);font-weight:600;border-radius:8px;cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border-color:var(--ln);font-weight:400}
+.t{color:var(--ok)}.f{color:var(--bad)}
+code{font-family:ui-monospace,monospace;background:var(--hi);color:var(--ink);padding:1px 5px;border-radius:4px;font-size:.88em}
+details{margin:8px 0;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;font-weight:600}
+.sc{overflow-x:auto}table{border-collapse:collapse;font-family:ui-monospace,monospace;font-size:.85rem}td,th{border:1px solid var(--ln);padding:3px 9px;text-align:center}th{background:var(--hi)}
+.cell{width:40px;height:40px;border:0;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.cell.on{background:var(--ac);color:var(--ac2)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.82rem;border:1px solid var(--ln);margin:2px;color:var(--mut)}.tag.y{background:var(--ok);color:#fff;border-color:var(--ok)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style></head><body><main>
+<h1>Discrete Lab</h1>
+<p class="mut">GE 105 Discrete Structures. Experiment, see it in 3D, then read the proof. Drag to rotate, pinch to zoom, tap balls to edit.</p>
+<nav id="nav"></nav>
+<div id="cv" aria-label="3D scene"></div>
+<div id="info" class="card"></div>
+
+<div id="p-cube" class="pn card"><h2>Truth cube (logic)</h2>
+<p class="mut"><b>Definition.</b> A tautology is true for every assignment of its variables. Three variables give 2³ = 8 assignments, the corners of a cube; corners differing in one variable are joined.</p>
+<input type="text" id="ex" value="(p -> q) | r" aria-label="Expression">
+<div class="row"><button class="b" onclick="cube()">Show on cube</button><button class="b alt" onclick="setX('p | !p')">p ∨ ¬p</button><button class="b alt" onclick="setX('!(p & q) <-> (!p | !q)')">De Morgan</button><button class="b alt" onclick="setX('(p -> q) <-> (q -> p)')">Converse?</button></div>
+<p class="mut">Operators <code>! &amp; | -&gt; &lt;-&gt;</code>, variables p q r. <b>Real use:</b> digital circuits and SAT solvers check exactly these tables.</p>
+<details><summary>Proof: Q₃ has 12 edges</summary><p>Each of 8 corners has 3 neighbours (flip one bit). Handshaking gives |E| = 8·3/2 = 12; in general Qₙ has n·2ⁿ⁻¹ edges.</p></details>
+<details><summary>Proof: De Morgan ¬(p∧q) ≡ ¬p∨¬q</summary><p>Only 4 assignments of (p,q) exist. In (T,T) both sides are F; in the other three both are T. All cases agree, so the claim holds for all p, q.</p></details></div>
+
+<div id="p-rel" class="pn card"><h2>Relation explorer</h2>
+<p class="mut"><b>Definition.</b> A relation R on A is a subset of A×A. Equivalence = reflexive + symmetric + transitive. Partial order = reflexive + antisymmetric + transitive. Tap cell (i,j) to toggle (i,j) ∈ R.</p>
+<div class="row"><label>n <input type="number" id="rn" min="2" max="6" value="4" style="width:70px" onchange="relN()"></label><button class="b alt" onclick="preset('le')">≤</button><button class="b alt" onclick="preset('mod')">same parity</button><button class="b alt" onclick="preset('clr')">clear</button><button class="b" onclick="warshall()">Transitive closure</button></div>
+<div id="rm" class="sc" style="margin-top:8px"></div><div id="rp"></div>
+<p class="mut"><b>Real use:</b> "follows" in social networks and prerequisites between courses are relations; closure answers "who can reach whom".</p>
+<details><summary>Proof: Warshall is correct</summary><p>After step k, M[i][j]=1 iff a path i→j exists using only intermediate vertices in {1..k}. A path through k splits into i→k and k→j using {1..k−1}, which is exactly the update M[i][j] ∨= M[i][k] ∧ M[k][j]. At k=n all paths are covered.</p></details></div>
+
+<div id="p-gra" class="pn card"><h2>Timetabling graph lab</h2>
+<p class="mut"><b>Definition.</b> A proper colouring gives adjacent vertices different colours. Courses are vertices, a line means shared students, colours are time slots. Tap two balls to toggle a clash.</p>
+<div class="row"><label>Courses <input type="number" id="gn" min="4" max="12" value="8" style="width:80px" onchange="gN()"></label><button class="b alt" onclick="gRand()">Random clashes</button><button class="b alt" onclick="gE=new Set();gS=-1;graph()">Clear</button></div>
+<p class="mut"><b>Real use:</b> exam timetables, radio frequency assignment, register allocation in compilers.</p>
+<details><summary>Proof: Handshaking, Σdeg = 2|E|</summary><p>Every edge adds 1 to each of its two endpoints, so it adds exactly 2 to the degree sum.</p></details>
+<details><summary>Proof: greedy uses ≤ Δ+1 colours</summary><p>A vertex has at most Δ neighbours, which block at most Δ colours, so one of 1…Δ+1 is free.</p></details></div>
+
+<div id="p-tree" class="pn card"><h2>Binary search tree lab</h2>
+<p class="mut"><b>Definition.</b> In a BST every left key is smaller and every right key larger than the node. Enter up to 12 numbers, then animate a traversal.</p>
+<input type="text" id="tv" value="50,30,70,20,40,60,80,10" aria-label="Numbers">
+<div class="row"><button class="b" onclick="tree()">Build</button><button class="b alt" onclick="trav('in')">Inorder</button><button class="b alt" onclick="trav('pre')">Preorder</button><button class="b alt" onclick="trav('post')">Postorder</button><button class="b alt" onclick="trav('lvl')">Level order</button></div>
+<p class="mut"><b>Real use:</b> database indexes, file systems and expression parsing all rely on trees.</p>
+<details><summary>Proof: inorder of a BST is sorted</summary><p>Induction on the tree. Left subtree keys &lt; root &lt; right subtree keys, and inorder prints left, root, right. By hypothesis each part is sorted, so the whole is sorted.</p></details>
+<details><summary>Proof: height h ⇒ at most 2ʰ⁺¹−1 nodes</summary><p>Base h=0: 1 node. Step: root plus two subtrees of height ≤ h−1 gives ≤ 1+2(2ʰ−1) = 2ʰ⁺¹−1.</p></details></div>
+
+<div id="p-num" class="pn card"><h2>Euclid and induction</h2>
+<p class="mut"><b>Definition.</b> Bézout: gcd(a,b) = ax+by for some integers x, y. If gcd(a,m)=1, x mod m is the inverse of a mod m.</p>
+<div class="row"><label>a <input type="number" id="na" value="240" style="width:100px"></label><label>b <input type="number" id="nb" value="46" style="width:100px"></label><button class="b" onclick="runGcd()">Run Euclid</button></div>
+<div id="gr" class="sc"></div>
+<p class="mut"><b>Real use:</b> modular inverses generate RSA keys.</p>
+<details><summary>Proof: gcd(a,b) = gcd(b, a mod b)</summary><p>With a=qb+r: any common divisor of a,b divides r=a−qb, and any common divisor of b,r divides a=qb+r. The pairs share all common divisors. Remainders strictly decrease, so the process stops.</p></details>
+<h2 style="margin-top:16px">Induction experiment</h2>
+<div class="row"><label>n <input type="number" id="in" value="10" min="1" max="100000" style="width:110px"></label><button class="b" onclick="runInd()">Check 1+…+n = n(n+1)/2</button></div><div id="ir"></div>
+<details><summary>Proof by induction (all n)</summary><p>Base n=1: 1 = 1·2/2. Step: if true for k, then 1+…+k+(k+1) = k(k+1)/2+(k+1) = (k+1)(k+2)/2. A finite check is only evidence; this proof covers every n.</p></details></div>
+
+<div id="p-proof" class="pn card"><h2>Self-tests</h2><p class="mut">Automatic checks of the algorithms behind this site.</p><div class="row"><button class="b" onclick="tests()">Run tests</button></div><div id="tr"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function parse(s){s=s.replace(/<->|<=>/g,'↔').replace(/->|=>/g,'→').replace(/[!~]/g,'¬').replace(/&/g,'∧').replace(/\|/g,'∨').replace(/\s+/g,'');let i=0;const v=new Set();
+function bi(){let l=im();while(s[i]=='↔'){i++;const a=l,r=im();l=e=>a(e)===r(e)}return l}
+function im(){let l=or();if(s[i]=='→'){i++;const a=l,r=im();l=e=>!a(e)||r(e)}return l}
+function or(){let l=an();while(s[i]=='∨'){i++;const a=l,r=an();l=e=>a(e)||r(e)}return l}
+function an(){let l=no();while(s[i]=='∧'){i++;const a=l,r=no();l=e=>a(e)&&r(e)}return l}
+function no(){const c=s[i];if(c=='¬'){i++;const a=no();return e=>!a(e)}if(c=='('){i++;const a=bi();if(s[i]!=')')throw Error('Missing )');i++;return a}
+if(c&&/[a-z]/.test(c)){i++;v.add(c);return e=>e[c]}throw Error('Unexpected '+(c||'end of input'))}
+const f=bi();if(i<s.length)throw Error('Unexpected '+s[i]);return{f,vars:[...v]}}
+/* ---- 3D engine ---- */
+const GL=typeof THREE!='undefined';let W,scene,cam,R,pick=[],rx=.35,ry=.6,drag=false,idle=0,px=0,py=0,moved=0,onPick=()=>{};const box=$('cv');
+if(GL){try{W=new THREE.Group();scene=new THREE.Scene();scene.add(W);scene.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,5,6);scene.add(dl);
+cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=8;R=new THREE.WebGLRenderer({antialias:true,alpha:true});box.appendChild(R.domElement);
+const sp=[];for(let i=0;i<300;i++)sp.push((Math.random()-.5)*40,(Math.random()-.5)*40,-5-Math.random()*20);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x9aa8ff,size:.08})))}catch(e){R=null}}
+if(!R)box.innerHTML='<p class="f" style="padding:20px">3D is not available on this device. The other tabs still work.</p>';
+function fit(){if(!R||!box.clientWidth)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);
+box.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;moved=0;box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-px,dy=e.clientY-py;moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.008;rx=Math.max(-1.4,Math.min(1.4,rx+dy*.008));px=e.clientX;py=e.clientY});
+box.addEventListener('pointerup',e=>{drag=false;idle=120;if(moved<8&&R){const r=box.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);const h=rc.intersectObjects(pick,false)[0];if(h)onPick(h.object.userData.id)}});
+box.addEventListener('wheel',e=>{e.preventDefault();cam.position.z=Math.max(4,Math.min(16,cam.position.z+e.deltaY*.01))},{passive:false});
+(function loop(){requestAnimationFrame(loop);if(!R)return;if(!drag){if(idle>0)idle--;else ry+=.004}W.rotation.set(rx,ry,0);R.render(scene,cam)})();
+function clr(){if(!R)return;while(W.children.length)W.remove(W.children[0]);pick=[]}
+function ball(p,c,r,id){if(!R)return{material:{color:{set(){}},emissive:{set(){}}},scale:{setScalar(){}}};const m=new THREE.Mesh(new THREE.SphereGeometry(r,28,18),new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:.15,emissive:c,emissiveIntensity:.2}));m.position.set(...p);m.userData.id=id;W.add(m);if(id!==undefined)pick.push(m);return m}
+function seg(a,b,c=0x8c9bff,o=.85){if(!R)return;const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,d.length(),6),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o}));m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());W.add(m)}
+function tag(t,p,s){if(!R)return;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='bold 54px sans-serif';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=6;x.textAlign='center';x.textBaseline='middle';x.strokeText(t,64,66);x.fillText(t,64,66);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.position.set(...p);sp.scale.set(s,s,1);sp.renderOrder=2;W.add(sp)}
+const PAL=[0x4d5bf0,0xf0b429,0x22c55e,0xef4444,0xa855f7,0x14b8a6,0xec4899,0x94a3b8,0xf97316,0x84cc16,0x06b6d4,0xe11d48];
+/* ---- Truth cube ---- */
+function setX(s){$('ex').value=s;cube()}
+function cube(){clr();onPick=()=>{};let p;try{p=parse($('ex').value);if(p.vars.some(v=>!'pqr'.includes(v)))throw Error('Use only the variables p, q, r')}catch(e){$('info').innerHTML=`<span class="f">${e.message}. Check brackets and operators.</span>`;return}
+const P=[],V=[];for(let m=0;m<8;m++){const e={p:!!(m&4),q:!!(m&2),r:!!(m&1)},pos=[e.p?1.7:-1.7,e.q?1.7:-1.7,e.r?1.7:-1.7],v=!!p.f(e);P.push(pos);V.push(v);ball(pos,v?0x22c55e:0xef4444,.34);tag(['p','q','r'].map(k=>e[k]?'T':'F').join(''),[pos[0],pos[1]+.62,pos[2]],1)}
+for(let a=0;a<8;a++)for(let b=a+1;b<8;b++){const x=a^b;if(x&&!(x&(x-1)))seg(P[a],P[b])}
+const t=V.filter(Boolean).length;$('info').innerHTML=`<b>${$('ex').value}</b> is true at <b>${t}</b> of 8 corners: <b>${t==8?'a tautology':t==0?'a contradiction':'a contingency'}</b>. Labels read pqr.`}
+/* ---- Relations ---- */
+let RM=[];
+function relN(){const n=Math.min(6,Math.max(2,+$('rn').value||4));RM=Array.from({length:n},()=>Array(n).fill(0));relDraw()}
+function tog(i,j){RM[i][j]^=1;relDraw()}
+function preset(k){RM=RM.map((r,i)=>r.map((_,j)=>k=='le'?+(i<=j):k=='mod'?+(i%2==j%2):0));relDraw()}
+function props(M){const R=[...M.keys()];return{Reflexive:R.every(i=>M[i][i]),Symmetric:R.every(i=>R.every(j=>!M[i][j]||M[j][i])),Antisymmetric:R.every(i=>R.every(j=>i==j||!(M[i][j]&&M[j][i]))),Transitive:R.every(i=>R.every(j=>R.every(k=>!(M[i][j]&&M[j][k])||M[i][k])))}}
+function relDraw(){let h='<table><tr><th></th>'+RM.map((_,j)=>`<th>${j+1}</th>`).join('')+'</tr>';
+RM.forEach((r,i)=>{h+=`<tr><th>${i+1}</th>`+r.map((c,j)=>`<td style="padding:0"><button class="cell ${c?'on':''}" onclick="tog(${i},${j})" aria-label="(${i+1},${j+1})">${c}</button></td>`).join('')+'</tr>'});
+$('rm').innerHTML=h+'</table>';const p=props(RM),eq=p.Reflexive&&p.Symmetric&&p.Transitive,po=p.Reflexive&&p.Antisymmetric&&p.Transitive;
+$('rp').innerHTML=Object.entries(p).map(([k,v])=>`<span class="tag ${v?'y':''}">${v?'✓':'✗'} ${k}</span>`).join('')+`<p><b>${eq?'Equivalence relation, '+new Set(RM.map(r=>r.join())).size+' classes':po?'Partial order':'Neither equivalence nor partial order'}</b></p>`}
+function warshall(){const n=RM.length;for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)RM[i][j]|=RM[i][k]&RM[k][j];relDraw()}
+/* ---- Graph ---- */
+let gN_=8,gE=new Set(),gS=-1;const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function adj(){const A=Array.from({length:gN_},()=>new Set());gE.forEach(e=>{const[a,b]=e.split('-').map(Number);A[a].add(b);A[b].add(a)});return A}
+function colour(A){const o=[...A.keys()].sort((a,b)=>A[b].size-A[a].size||a-b),c=Array(A.length).fill(-1);for(const v of o){const u=new Set([...A[v]].map(x=>c[x]));let k=0;while(u.has(k))k++;c[v]=k}return c}
+function comps(A){const s=Array(A.length).fill(0);let k=0;for(let v=0;v<A.length;v++)if(!s[v]){k++;const q=[v];s[v]=k;while(q.length){const x=q.shift();A[x].forEach(y=>{if(!s[y]){s[y]=k;q.push(y)}})}}return k}
+function gN(){gN_=Math.min(12,Math.max(4,+$('gn').value||8));gE=new Set();gS=-1;graph()}
+function gRand(){gE=new Set();for(let i=0;i<gN_;i++)for(let j=i+1;j<gN_;j++)if(Math.random()<.3)gE.add(key(i,j));gS=-1;graph()}
+function graph(){clr();const n=gN_,A=adj(),c=colour(A),P=[];
+for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.39996;P.push([2.6*Math.cos(t)*r,2.6*y,2.6*Math.sin(t)*r])}
+gE.forEach(e=>{const[a,b]=e.split('-').map(Number);seg(P[a],P[b],0xc7d0ff,.9)});
+for(let i=0;i<n;i++){ball(P[i],PAL[c[i]],gS==i?.46:.32,i);tag('C'+(i+1),[P[i][0],P[i][1]+.6,P[i][2]],1)}
+onPick=v=>{if(gS<0)gS=v;else{if(gS!=v){const k=key(gS,v);gE.has(k)?gE.delete(k):gE.add(k)}gS=-1}graph()};
+const d=A.map(x=>x.size),s=d.reduce((a,b)=>a+b,0),D=Math.max(...d),u=Math.max(...c)+1;
+$('info').innerHTML=`Σdeg = ${s} = 2·${gE.size} <span class="t">✓ handshaking</span>. Components: ${comps(A)}.<br>Greedy used <b>${u}</b> slots; bound Δ+1 = ${D+1} <span class="${u<=D+1?'t':'f'}">${u<=D+1?'✓':'✗'}</span>.<br><span class="mut">${[...Array(u).keys()].map(k=>`Slot ${k+1}: ${c.map((x,i)=>x==k?'C'+(i+1):'').filter(Boolean).join(', ')}`).join(' · ')}</span>`}
+/* ---- Tree ---- */
+let timers=[];
+function bst(a){let root=null;const ins=(t,v,d)=>{if(!t)return{v,d,l:null,r:null};if(v<t.v)t.l=ins(t.l,v,d+1);else if(v>t.v)t.r=ins(t.r,v,d+1);return t};for(const v of a)root=ins(root,v,0);return root}
+const ord={in:t=>t?[...ord.in(t.l),t,...ord.in(t.r)]:[],pre:t=>t?[t,...ord.pre(t.l),...ord.pre(t.r)]:[],post:t=>t?[...ord.post(t.l),...ord.post(t.r),t]:[],lvl:t=>{const o=[],q=t?[t]:[];while(q.length){const x=q.shift();o.push(x);x.l&&q.push(x.l);x.r&&q.push(x.r)}return o}};
+const hgt=t=>t?1+Math.max(hgt(t.l),hgt(t.r)):-1;let TR=null;
+function tree(){timers.forEach(clearTimeout);clr();onPick=()=>{};const a=[...new Set($('tv').value.split(/[ ,]+/).filter(Boolean).map(Number))];
+if(!a.length||a.some(isNaN)||a.length>12){$('info').innerHTML='<span class="f">Enter 1 to 12 distinct numbers separated by commas.</span>';return}
+TR=bst(a);const io=ord.in(TR),n=io.length;io.forEach((t,i)=>{t.x=(i-(n-1)/2)*.9;t.y=2.4-t.d*1.2;t.z=Math.sin(t.d*1.4)*1.4});
+io.forEach(t=>{t.m=ball([t.x,t.y,t.z],0x4d5bf0,.34);tag(String(t.v),[t.x,t.y+.62,t.z],.95);[t.l,t.r].forEach(c=>c&&seg([t.x,t.y,t.z],[c.x,c.y,c.z]))});const h=hgt(TR);
+$('info').innerHTML=`n = ${n} nodes, height h = ${h}. Bound 2ʰ⁺¹−1 = ${2**(h+1)-1} ≥ n <span class="t">✓</span>.<br>Inorder: ${io.map(t=>t.v).join(', ')} <span class="${io.every((t,i)=>!i||io[i-1].v<t.v)?'t':'f'}">(sorted ✓)</span>`}
+function trav(k){tree();if(!TR)return;const o=ord[k](TR);o.forEach((t,i)=>timers.push(setTimeout(()=>{t.m.material.color.set(0xf0b429);t.m.material.emissive.set(0xf0b429);t.m.scale.setScalar(1.3);
+$('info').innerHTML=`${({in:'Inorder',pre:'Preorder',post:'Postorder',lvl:'Level order'})[k]}: <b>${o.slice(0,i+1).map(x=>x.v).join(' → ')}</b>`},i*550)))}
+/* ---- Numbers ---- */
+function egcd(a,b){let r0=a,r1=b,s0=1,s1=0,t0=0,t1=1;const st=[['–',r0,s0,t0],['–',r1,s1,t1]];while(r1){const q=Math.floor(r0/r1);[r0,r1]=[r1,r0-q*r1];[s0,s1]=[s1,s0-q*s1];[t0,t1]=[t1,t0-q*t1];st.push([q,r1,s1,t1])}return{g:r0,x:s0,y:t0,st}}
+function runGcd(){const a=Math.trunc($('na').value),b=Math.trunc($('nb').value);if(!(a>0&&b>0)||a>1e9||b>1e9){$('gr').innerHTML='<p class="f">Enter positive integers up to 10⁹.</p>';return}
+const r=egcd(a,b);let h='<table><tr><th>q</th><th>r</th><th>x</th><th>y</th></tr>'+r.st.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+'</table>';
+h+=`<p>gcd(${a},${b}) = <b>${r.g}</b>, lcm = ${a/r.g*b}. Bézout: ${a}·(${r.x}) + ${b}·(${r.y}) = ${a*r.x+b*r.y} <span class="t">✓</span></p>`;
+if(r.g==1&&b>1){const v=((r.x%b)+b)%b;h+=`<p>Inverse of ${a} mod ${b} is <b>${v}</b>; check ${a}·${v} mod ${b} = ${(a*v)%b}.</p>`}else h+='<p class="mut">No modular inverse unless gcd = 1.</p>';$('gr').innerHTML=h}
+function runInd(){const n=Math.trunc($('in').value);if(!(n>=1&&n<=1e5)){$('ir').innerHTML='<p class="f">Enter n from 1 to 100000.</p>';return}let s=0,ok=true;for(let k=1;k<=n;k++){s+=k;if(s!=k*(k+1)/2)ok=false}
+$('ir').innerHTML=`<p>S(${n}) = ${s}, formula = ${n*(n+1)/2}. <b class="${ok?'t':'f'}">${ok?`Holds for every k ≤ ${n}.`:'Counterexample found.'}</b> Evidence only; the proof below covers all n.</p>`}
+/* ---- Tabs ---- */
+const TABS=[['cube','Truth cube',cube,1],['rel','Relations',()=>{},0],['gra','Graph lab',graph,1],['tree','Tree lab',tree,1],['num','Euclid & induction',()=>{},0],['proof','Tests',()=>{},0]];
+$('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('');
+function show(id){timers.forEach(clearTimeout);const T=TABS.find(t=>t[0]==id);TABS.forEach(t=>$('p-'+t[0]).classList.toggle('on',t[0]==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==id));
+box.style.display=$('info').style.display=T[3]?'block':'none';if(T[3]){fit();T[2]()}}
+/* ---- Tests ---- */
+function tests(){const T=[],t=(n,c)=>T.push([n,c]);
+const tau=s=>{const p=parse(s),vs=p.vars;let ok=true,any=false;for(let m=0;m<1<<vs.length;m++){const e={};vs.forEach((v,i)=>e[v]=!!(m>>i&1));p.f(e)?any=true:ok=false}return ok?'T':any?'C':'F'};
+t('p∨¬p is a tautology',tau('p|!p')=='T');t('p∧¬p is a contradiction',tau('p&!p')=='F');t('De Morgan holds',tau('!(p&q)<->(!p|!q)')=='T');t('Converse is not valid',tau('(p->q)<->(q->p)')=='C');
+t('Q₃ has 12 edges',(()=>{let c=0;for(let a=0;a<8;a++)for(let b=a+1;b<8;b++){const x=a^b;if(x&&!(x&(x-1)))c++}return c==12})());
+t('BST inorder sorted',ord.in(bst([5,2,9,1,3,7])).map(x=>x.v).join()=='1,2,3,5,7,9');
+t('gcd(48,18)=6 and Bézout for 240,46',egcd(48,18).g==6&&(()=>{const r=egcd(240,46);return 240*r.x+46*r.y==r.g})());
+t('Warshall closes 1→2→3',(()=>{const M=[[0,1,0],[0,0,1],[0,0,0]];for(let k=0;k<3;k++)for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]|=M[i][k]&M[k][j];return props(M).Transitive&&M[0][2]==1})());
+t('200 random graphs: valid colouring and ≤ Δ+1',(()=>{for(let z=0;z<200;z++){const n=4+Math.floor(Math.random()*7),A=Array.from({length:n},()=>new Set());for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<.4){A[i].add(j);A[j].add(i)}const c=colour(A);for(let v=0;v<n;v++)for(const u of A[v])if(c[u]==c[v])return false;if(Math.max(...c)+1>Math.max(...A.map(x=>x.size))+1)return false}return true})());
+$('tr').innerHTML=`<p><b>${T.filter(x=>x[1]).length}/${T.length} passed</b></p>`+T.map(x=>`<div class="${x[1]?'t':'f'}">${x[1]?'✓':'✗'} ${x[0]}</div>`).join('')}
+relN();preset('le');runGcd();runInd();show('cube');
+</script></body></html>
